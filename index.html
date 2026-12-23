@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>小偷別跑</title>
+<meta name="claude:search" content="警察抓小偷的 3D 網頁遊戲，場景是台灣老公寓，玩法像小朋友下樓梯。玩家當小偷，揹著贓物沿著外牆往下逃，踩陽台、室外機、招牌、花棚、盆栽架、白鐵窗與香港竹棚，抓著衣服綁成的繩子往下滑，閃開防盜刺和追下來的警察吊籠，沿路偷電鍋、電視、紅包來抵銷被警察搶回的。鴿子會飛過來大便，踩到會打滑。可以一人玩，也可以兩人一個當小偷、一個當警察。A cops-and-robbers take on NS-Shaft set on Taiwanese apartment walls, with a local two-player mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&display=swap">
+<style>
+:root{color-scheme:light;--red:#c4211d;--cream:#fff3d6;--plate:#0c6a50;--ink:#1f1a17;--paper:#fffdf6;--sky1:#4fa9dc;--sky2:#d9eef2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:linear-gradient(var(--sky1),var(--sky2));color:var(--ink);font:500 16px/1.5 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #ffd21f;outline-offset:3px}
+#hud{position:fixed;inset:0 0 auto;display:flex;align-items:flex-start;gap:12px;padding:12px max(12px,calc(50% - 400px));pointer-events:none}
+#plate{background:var(--plate);color:#fff;border:3px solid #fff;outline:2px solid var(--plate);border-radius:6px;padding:4px 14px 6px;display:flex;align-items:baseline;gap:6px;font-weight:700;box-shadow:0 3px 0 #0005}
+#plate b{font-size:34px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:center}
+#lives{flex:1;display:flex;gap:10px;max-width:300px}body.two #lives{max-width:none}
+.life{flex:1;background:#fffdf6;border-radius:6px;padding:6px 10px 9px;box-shadow:0 3px 0 #0005}
+.life span{white-space:nowrap;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px}
+.life em{font-style:normal}.bag{display:flex;gap:2px;height:20px}.bag img{width:22px;height:22px;margin-top:-1px}.life .sub{margin-left:auto}
+.chip{display:none;border-radius:4px;padding:0 6px;line-height:1.35;font-weight:900;background:#ffc91f;color:var(--ink)}
+#life2 .chip,.p2{background:#1f6fc4;color:#fff}body.two .chip{display:block}
+.bars{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.bars i{height:14px;background:#e4dccb;border-radius:2px}
+.bars i.on{background:var(--red)}.bars.cop i.on{background:#1f6fc4}.role:empty{display:none}.lab{color:#5a5148}
+.life.hit{animation:hit .35s}
+@keyframes hit{30%{transform:translateX(-7px);background:#ffb9a8}60%{transform:translateX(6px)}}
+#tools{margin-left:auto;display:flex;gap:8px;pointer-events:auto}
+#tools button{width:46px;height:46px;border-radius:6px;background:var(--paper);box-shadow:0 3px 0 #0005;display:grid;place-items:center}
+#tools svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#pads{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;padding:0 18px 22px;pointer-events:none}
+#pads .mid{display:none}#pads .last{background:#fffdf6b3}body.two #pads .mid{display:block}body.two #pads{padding-inline:8px}body.two #pads svg{width:min(78px,21vw);height:min(78px,21vw)}body.two #pads .one{background:#ffc91fcc}body.two #pads .p2{background:#1f6fc4cc;fill:#fff}
+#pads svg{width:78px;height:78px;border-radius:50%;background:#fffdf6b3;padding:20px;fill:var(--ink)}
+@media(pointer:coarse){.kb{display:none}}@media not (pointer:coarse){.tc{display:none}}
+@media(pointer:coarse){body.play #pads{display:flex}}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(14px,3.5vh,38px) 16px clamp(12px,2.6vh,28px);pointer-events:none;overflow:auto}
+h1{margin:0;display:flex;gap:clamp(4px,1vw,8px);font:900 clamp(32px,8.2vw,58px)/1 "Noto Serif TC","PMingLiU",serif;color:var(--cream)}
+h1 span{background:var(--red);border:3px solid var(--cream);outline:3px solid #7f110f;border-radius:8px;width:1.42em;height:1.42em;display:grid;place-items:center;box-shadow:0 7px 0 #0004}
+h1 span:nth-child(odd){transform:rotate(-2.5deg)}h1 span:nth-child(3n){transform:translateY(5px) rotate(3deg)}
+.note{pointer-events:auto;width:min(620px,100%);background:var(--paper);border-radius:3px;box-shadow:0 10px 30px #0005;position:relative;padding:0 18px 16px}
+.note::before,.note::after{content:"";position:absolute;top:-9px;width:74px;height:22px;background:#e8d9a8cc;transform:rotate(-5deg);left:26px}
+.note::after{left:auto;right:26px;transform:rotate(4deg)}
+.note h2{margin:0 -18px 10px;background:var(--red);color:#fff;font-size:20px;font-weight:900;text-align:center;padding:9px;border-radius:3px 3px 0 0}
+.note p{margin:0 0 10px;text-align:center}
+#types{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin:0 0 12px;padding:0;list-style:none;text-align:center;font-size:14px;line-height:1.35}
+#types li{width:16.66%;padding:0 4px}
+#types img{display:block;width:100%;aspect-ratio:2/1;object-fit:contain}
+#types b{display:block;font-weight:900;font-size:15px}
+.go{display:block;width:100%;min-height:52px;background:var(--red);color:#fff;font-size:20px;font-weight:900;border-radius:6px;box-shadow:0 4px 0 #7f110f}
+.go small{font-size:14px;font-weight:500;line-height:1.3}.modes{display:flex;gap:10px}.modes .go{flex:1;padding:8px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center}#start2{background:#1f6fc4;box-shadow:0 4px 0 #134679}
+.alt{display:block;width:100%;min-height:44px;margin-top:10px;background:none;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7f110f}
+#over,#pause{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0006}
+#over .note,#pause .note{width:min(400px,100%)}
+#over p.big{font-size:22px;font-weight:700;margin:14px 0 4px}#over p.big b{font-size:72px;line-height:1.05;font-weight:900;color:var(--red);padding:0 6px;font-variant-numeric:tabular-nums}
+#duel .chip{display:inline-block;vertical-align:.55em;font-size:18px}
+#pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#pops b{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:24px;color:#fff;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;animation:pop .95s ease-out forwards;white-space:nowrap}
+#pops b.bad{-webkit-text-stroke-color:#9d1512}#pops b.good{-webkit-text-stroke-color:#24702f}
+@keyframes pop{0%{transform:translate(-50%,-20%) scale(.6)}20%{transform:translate(-50%,-70%) scale(1.15)}75%{opacity:1}100%{transform:translate(-50%,-190%);opacity:0}}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:20px;padding:20px}
+@media(max-width:560px){.note::before{left:8px;width:46px}.note::after{right:8px;width:46px}.life .sub{display:none}body.two #lives{flex-direction:column;gap:4px}body.two .life{padding:3px 8px 5px}body.two .life .lab{display:none}body.two .life span{font-size:13px;line-height:1.3;gap:4px}body.two .bars i{height:9px}body.two .bag{height:16px}body.two .bag img{width:16px;height:16px;margin:0}body.two .bag{gap:0}#types{font-size:13px;gap:4px 0}#types li{width:25%;padding:0 2px}#types b{font-size:14px}.note{padding:0 12px 12px}.note h2{margin:0 -12px 8px;font-size:18px;padding:6px}#plate{padding:3px 8px 4px}#plate b{font-size:28px}#hud{gap:8px;padding-inline:10px}}
+@media(max-height:640px){#types img{display:none}.note p{margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){.life.hit{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="小偷別跑遊戲畫面"></canvas>
+<div id="pops" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="plate"><span id="verb">已逃</span><b id="floor">0</b><span>樓</span></div>
+  <div id="lives">
+    <div class="life" id="life1"><span><b class="chip">1P</b><em class="role"></em><em class="lab">體力</em><em class="bag"></em><em class="sub"></em></span><div class="bars"></div></div>
+    <div class="life" id="life2" hidden><span><b class="chip">2P</b><em class="role"></em><em class="lab">體力</em><em class="bag"></em><em class="sub"></em></span><div class="bars"></div></div>
+  </div>
+  <div id="tools">
+    <button id="mute" aria-label="開關聲音"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button id="hold" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</div>
+<div id="pads" aria-hidden="true"><svg class="one" viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg><svg class="one mid" viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg><svg class="p2 mid" viewBox="0 0 24 24"><path d="M17 3v18L4 12z"/></svg><svg class="p2 last" viewBox="0 0 24 24"><path d="M7 3v18l13-9z"/></svg></div>
+<section id="menu" hidden>
+  <h1 aria-label="小偷別跑"><span>小</span><span>偷</span><span>別</span><span>跑</span></h1>
+  <div class="note">
+    <h2>里長公告：最近有小偷，門窗鎖好</h2>
+    <p>你是小偷，邊逃邊偷！警察會跳下來追你，過 10 樓還會加速。偷到一件補兩格，體力滿就存著，抵一次被抓。<br>兩人玩時，警察踩穩碰到小偷就扣兩格，扣光就逮捕；小偷逃過 <span id="goal">20</span> 樓就贏。</p>
+    <ul id="types"></ul>
+    <div class="modes">
+      <button class="go" id="start">一人逃跑<small class="kb">← → 或 A D</small><small class="tc">按住畫面左邊或右邊</small></button>
+      <button class="go" id="start2">警察抓小偷<small class="kb">1P 用 A D，2P 用 ← →</small><small class="tc">1P 按左半邊<br>2P 按右半邊</small></button>
+    </div>
+  </div>
+</section>
+<section id="pause" hidden><div class="note"><h2>休息一下</h2><p>按 P 或下面的按鈕繼續</p><button class="go" id="resume">繼續逃跑</button><button class="alt" id="quit">回到選單</button></div></section>
+<section id="over" hidden><div class="note"><h2 id="why"></h2><p class="big" id="solo">逃了<b id="score">0</b>樓</p><p class="big" id="duel" hidden><span class="chip">1P</span><b id="win1">0</b>:<b id="win2">0</b><span class="chip p2">2P</span></p><p id="haul"></p><p id="rec"></p><button class="go" id="again">再逃一次</button><button class="alt" id="back">回到選單</button></div></section>
+<div id="load">小偷正在爬上頂樓…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script src="models.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
